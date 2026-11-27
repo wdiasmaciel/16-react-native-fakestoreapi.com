@@ -5,7 +5,7 @@ import {
   FlatList,
   Image,
   Pressable,
-  SafeAreaView,
+  SafeAreaView, // Renderiza o conteúdo do aplicativo dentro de uma área segura da tela, evitando que elementos visuais fiquem cobertos por entalhes de câmera, cantos arredondados ou barras do sistema.
   StyleSheet,
   Text,
   TextInput,
