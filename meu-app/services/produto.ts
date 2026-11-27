@@ -1,4 +1,4 @@
-const url = 'https://fakestoreapi.com/products';
+const urlDaApi = 'https://fakestoreapi.com/products';
 
 export interface Produto {
   id: number;
@@ -9,46 +9,84 @@ export interface Produto {
   imagem: string;
 }
 
-export async function buscarProdutos() {
-  const resposta = await fetch(url);
+export type DadosProduto = Omit<Produto, 'id'>;
+
+interface ProdutoDaApi {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  image: string;
+}
+
+function converterProduto(produtoDaApi: ProdutoDaApi): Produto {
+  return {
+    id: produtoDaApi.id,
+    titulo: produtoDaApi.title,
+    preco: produtoDaApi.price,
+    descricao: produtoDaApi.description,
+    categoria: produtoDaApi.category,
+    imagem: produtoDaApi.image,
+  };
+}
+
+function converterDadosProduto(produto: DadosProduto): Omit<ProdutoDaApi, 'id'> {
+  return {
+    title: produto.titulo,
+    price: produto.preco,
+    description: produto.descricao,
+    category: produto.categoria,
+    image: produto.imagem,
+  };
+}
+
+export async function buscarProdutos(): Promise<Produto[]> {
+  const resposta = await fetch(urlDaApi);
 
   if (!resposta.ok) {
     throw new Error(`A requisição falhou (HTTP ${resposta.status}).`);
   }
 
-  return await resposta.json();
+  const produtosDaApi = (await resposta.json()) as ProdutoDaApi[];
+  return produtosDaApi.map(converterProduto);
 }
 
-export async function criarProduto(produto: Produto) {
-  const resposta = await fetch(url, {
+export async function criarProduto(produto: DadosProduto): Promise<Produto> {
+  const resposta = await fetch(urlDaApi, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(converterDadosProduto(dadosProduto)),
+    body: JSON.stringify(converterDadosProduto(produto)),
   });
 
   if (!resposta.ok) {
     throw new Error(`A requisição falhou (HTTP ${resposta.status}).`);
   }
 
-  return await resposta.json();
+  const produtoCriado = (await resposta.json()) as ProdutoDaApi;
+  return converterProduto(produtoCriado);
 }
 
-export async function atualizarProduto(id: number, produto: Produto) {
-  const resposta = await fetch(`${url}/${id}`, {
+export async function atualizarProduto(
+  id: number,
+  produto: DadosProduto,
+): Promise<Produto> {
+  const resposta = await fetch(`${urlDaApi}/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(produto),
+    body: JSON.stringify(converterDadosProduto(produto)),
   });
 
   if (!resposta.ok) {
     throw new Error(`A requisição falhou (HTTP ${resposta.status}).`);
   }
 
-  return await resposta.json();
+  const produtoAtualizado = (await resposta.json()) as ProdutoDaApi;
+  return converterProduto(produtoAtualizado);
 }
 
-export async function excluirProduto(id: number) {
-  const resposta = await fetch(`${url}/${id}`, {
+export async function excluirProduto(id: number): Promise<void> {
+  const resposta = await fetch(`${urlDaApi}/${id}`, {
     method: 'DELETE',
   });
 

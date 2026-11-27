@@ -15,8 +15,8 @@ import {
 import {
   buscarProdutos,
   criarProduto,
-  atualizarProduto,
-  excluirProduto,
+  atualizarProduto as atualizarProdutoNaApi,
+  excluirProduto as excluirProdutoNaApi,
   type Produto,
   type DadosProduto,
 } from '@/services/produto';
@@ -29,6 +29,7 @@ export default function TelaProdutos() {
   const [idEmEdicao, setIdEmEdicao] = useState<number | null>(null);
   const [titulo, setTitulo] = useState('');
   const [preco, setPreco] = useState('');
+  const [categoria, setCategoria] = useState('');
   const [descricao, setDescricao] = useState('');
 
   async function carregarProdutos() {
@@ -55,6 +56,7 @@ export default function TelaProdutos() {
     setIdEmEdicao(null);
     setTitulo('');
     setPreco('');
+    setCategoria('');
     setDescricao('');
     setFormularioVisivel(true);
     setMensagemErro('');
@@ -64,6 +66,7 @@ export default function TelaProdutos() {
     setIdEmEdicao(produto.id);
     setTitulo(produto.titulo);
     setPreco(String(produto.preco));
+    setCategoria(produto.categoria);
     setDescricao(produto.descricao);
     setFormularioVisivel(true);
     setMensagemErro('');
@@ -74,7 +77,7 @@ export default function TelaProdutos() {
     setIdEmEdicao(null);
   }
 
-  async function salvarProduto() {
+  function obterDadosDoFormulario(): DadosProduto | null {
     const precoConvertido = Number(preco.replace(',', '.'));
 
     if (
@@ -85,47 +88,73 @@ export default function TelaProdutos() {
       precoConvertido <= 0
     ) {
       setMensagemErro('Informe título, descrição, categoria e um preço maior que zero.');
-      return;
+      return null;
     }
 
-    const dadosDoProduto: Produto = {
+    return {
       titulo: titulo.trim(),
       preco: precoConvertido,
       descricao: descricao.trim(),
-      imagem: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png',
       categoria: categoria.trim(),
+      imagem: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png',
     };
+  }
+
+  async function salvarProduto() {
+    const dadosDoProduto = obterDadosDoFormulario();
+
+    if (dadosDoProduto === null) {
+      return;
+    }
 
     setProcessando(true);
     setMensagemErro('');
 
     try {
-      if (idEmEdicao === null) {
-        // A Fake Store API simula o POST; manter o resultado no estado permite vê-lo na tela.
-        const produtoCriado = await criarProduto(dadosDoProduto);
-        const idJaExiste = produtos.some(
-          (produto) => produto.identificador === produtoCriado.identificador,
-        );
-        const produtoComIdUnico = idJaExiste
-          ? { ...produtoCriado, identificador: Date.now() }
-          : produtoCriado;
+      const produtoCriado = await criarProduto(dadosDoProduto);
+      const idJaExiste = produtos.some((produto) => produto.id === produtoCriado.id);
+      const produtoComIdUnico = idJaExiste
+        ? { ...produtoCriado, id: Date.now() }
+        : produtoCriado;
 
-        setProdutos((produtosAtuais) => [produtoComIdUnico, ...produtosAtuais]);
-      } else {
-        const produtoAtualizado = await atualizarProduto(idEmEdicao, dadosDoProduto);
-        setProdutos((produtosAtuais) =>
-          produtosAtuais.map((produto) =>
-            produto.identificador === idEmEdicao
-              ? { ...produto, ...produtoAtualizado, ...dadosDoProduto }
-              : produto,
-          ),
-        );
-      }
-
+      setProdutos((produtosAtuais) => [produtoComIdUnico, ...produtosAtuais]);
       fecharFormulario();
     } catch (erro) {
       setMensagemErro(
-        erro instanceof Error ? erro.message : 'Não foi possível salvar o produto.',
+        erro instanceof Error ? erro.message : 'Não foi possível criar o produto.',
+      );
+    } finally {
+      setProcessando(false);
+    }
+  }
+
+  async function atualizarProduto() {
+    if (idEmEdicao === null) {
+      return;
+    }
+
+    const dadosDoProduto = obterDadosDoFormulario();
+
+    if (dadosDoProduto === null) {
+      return;
+    }
+
+    setProcessando(true);
+    setMensagemErro('');
+
+    try {
+      const produtoAtualizado = await atualizarProdutoNaApi(idEmEdicao, dadosDoProduto);
+      setProdutos((produtosAtuais) =>
+        produtosAtuais.map((produto) =>
+          produto.id === idEmEdicao
+            ? { ...produto, ...produtoAtualizado, ...dadosDoProduto }
+            : produto,
+        ),
+      );
+      fecharFormulario();
+    } catch (erro) {
+      setMensagemErro(
+        erro instanceof Error ? erro.message : 'Não foi possível atualizar o produto.',
       );
     } finally {
       setProcessando(false);
@@ -139,7 +168,7 @@ export default function TelaProdutos() {
         text: 'Excluir',
         style: 'destructive',
         onPress: () => {
-          void excluirProduto(produto.identificador);
+          void excluirProduto(produto.id);
         },
       },
     ]);
@@ -149,9 +178,9 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      await excluirProduto(idProduto);
+      await excluirProdutoNaApi(idProduto);
       setProdutos((produtosAtuais) =>
-        produtosAtuais.filter((produto) => produto.identificador !== idProduto),
+        produtosAtuais.filter((produto) => produto.id !== idProduto),
       );
     } catch (erro) {
       setMensagemErro(
@@ -165,7 +194,7 @@ export default function TelaProdutos() {
       <FlatList
         contentContainerStyle={estilos.conteudo}
         data={produtos}
-        keyExtractor={(produto) => String(produto.identificador)}
+        keyExtractor={(produto) => String(produto.id)}
         onRefresh={carregarProdutos}
         refreshing={processando}
         ListHeaderComponent={
@@ -214,6 +243,14 @@ export default function TelaProdutos() {
                   value={preco}
                 />
                 <TextInput
+                  accessibilityLabel="Categoria do produto"
+                  editable={!processando}
+                  onChangeText={setCategoria}
+                  placeholder="Categoria"
+                  style={estilos.campoTexto}
+                  value={categoria}
+                />
+                <TextInput
                   accessibilityLabel="Descrição do produto"
                   editable={!processando}
                   multiline
@@ -233,7 +270,7 @@ export default function TelaProdutos() {
                   <Pressable
                     accessibilityRole="button"
                     disabled={processando}
-                    onPress={salvarProduto}
+                    onPress={idEmEdicao === null ? salvarProduto : atualizarProduto}
                     style={[
                       estilos.botao,
                       estilos.botaoPrimario,
@@ -242,7 +279,9 @@ export default function TelaProdutos() {
                     {processando ? (
                       <ActivityIndicator color="#fff" />
                     ) : (
-                      <Text style={estilos.textoBotaoPrimario}>Salvar</Text>
+                      <Text style={estilos.textoBotaoPrimario}>
+                        {idEmEdicao === null ? 'Criar produto' : 'Atualizar produto'}
+                      </Text>
                     )}
                   </Pressable>
                 </View>
