@@ -15,8 +15,8 @@ import {
 import {
   buscarProdutos,
   criarProduto,
-  atualizarProduto as atualizarProdutoNaApi,
-  excluirProduto as excluirProdutoNaApi,
+  atualizarProduto,
+  excluirProduto,
   type Produto,
   type DadosProduto,
 } from '@/services/produto';
@@ -143,7 +143,7 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      const produtoAtualizado = await atualizarProdutoNaApi(idEmEdicao, dadosDoProduto);
+      const produtoAtualizado = await atualizarProduto(idEmEdicao, dadosDoProduto);
       setProdutos((produtosAtuais) =>
         produtosAtuais.map((produto) =>
           produto.id === idEmEdicao
@@ -178,7 +178,7 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      await excluirProdutoNaApi(idProduto);
+      await excluirProduto(idProduto);
       setProdutos((produtosAtuais) =>
         produtosAtuais.filter((produto) => produto.id !== idProduto),
       );
