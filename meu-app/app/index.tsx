@@ -289,7 +289,7 @@ export default function TelaProdutos() {
             ) : (
               <Pressable
                 accessibilityRole="button"
-                onPress={abrirFormularioCriacao}
+                onPress={abrirFormularioParaCriacao}
                 style={[estilos.botao, estilos.botaoPrimario, estilos.botaoAdicionar]}>
                 <Text style={estilos.textoBotaoPrimario}>+ Adicionar produto</Text>
               </Pressable>
@@ -325,7 +325,7 @@ export default function TelaProdutos() {
               <View style={estilos.acoesCartao}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => abrirFormularioEdicao(produto)}
+                  onPress={() => abrirFormularioParaEdicao(produto)}
                   style={[estilos.botao, estilos.botaoEditar]}>
                   <Text style={estilos.textoBotaoEditar}>Editar</Text>
                 </Pressable>
