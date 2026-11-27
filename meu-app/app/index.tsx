@@ -80,19 +80,20 @@ export default function TelaProdutos() {
     if (
       !titulo.trim() ||
       !descricao.trim() ||
+      !categoria.trim() ||
       !Number.isFinite(precoConvertido) ||
       precoConvertido <= 0
     ) {
-      setMensagemErro('Informe título, descrição e um preço maior que zero.');
+      setMensagemErro('Informe título, descrição, categoria e um preço maior que zero.');
       return;
     }
 
-    const dadosDoProduto: DadosProduto = {
+    const dadosDoProduto: Produto = {
       titulo: titulo.trim(),
       preco: precoConvertido,
       descricao: descricao.trim(),
       imagem: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_t.png',
-      categoria: 'electronics',
+      categoria: categoria.trim(),
     };
 
     setProcessando(true);
