@@ -9,6 +9,13 @@ export interface Produto {
   imagem: string;
 }
 
+/*
+ * Em TypeScript, o Omit<Type, Keys> é um tipo utilitário que 
+ * cria um novo tipo pegando todas as propriedades de Type e 
+ * removendo as chaves especificadas em Keys. Ele funciona apenas 
+ * em tempo de compilação e evita duplicar interfaces ou tipos 
+ * semelhantes.
+ */
 export type DadosProduto = Omit<Produto, 'id'>;
 
 interface ProdutoDaApi {

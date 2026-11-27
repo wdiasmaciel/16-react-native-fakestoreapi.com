@@ -113,7 +113,7 @@ export default function TelaProdutos() {
     try {
       const produtoCriado = await criarProduto(dadosDoProduto);
 
-      const idJaExiste = produtos.some(p => p.id === produtoCriado.id);
+      const idJaExiste = produtos.some((produto) => produto.id === produtoCriado.id);
 
       const produtoComIdUnico = idJaExiste
         ? { ...produtoCriado, id: Date.now() }
