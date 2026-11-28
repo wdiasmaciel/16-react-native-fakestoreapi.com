@@ -74,10 +74,7 @@ export async function criarProduto(produto: DadosProduto): Promise<Produto> {
   return converterProduto(produtoCriado);
 }
 
-export async function atualizarProduto(
-  id: number,
-  produto: DadosProduto,
-): Promise<Produto> {
+export async function atualizarProduto(id: number, produto: DadosProduto): Promise<Produto> {
   const resposta = await fetch(`${urlDaApi}/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
