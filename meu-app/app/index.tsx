@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
+
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Image,
   Pressable,
-  SafeAreaView, // Renderiza o conteúdo do aplicativo dentro de uma área segura da tela, evitando que elementos visuais fiquem cobertos por entalhes de câmera, cantos arredondados ou barras do sistema.
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+
+// Renderiza o conteúdo do aplicativo dentro de uma área segura da tela, evitando que elementos visuais fiquem cobertos por entalhes de câmera, cantos arredondados ou barras do sistema.
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   buscarProdutos,
