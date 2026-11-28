@@ -181,13 +181,13 @@ export default function TelaProdutos() {
     ]);
   }
 
-  async function excluirProduto(idProduto: number) {
+  async function excluirProduto(id: number) {
     setMensagemErro('');
 
     try {
-      await excluirProduto(idProduto);
+      await excluir(id);
       setProdutos((produtosAtuais) =>
-        produtosAtuais.filter((produto) => produto.id !== idProduto),
+        produtosAtuais.filter((produto) => produto.id !== id),
       );
     } catch (erro) {
       setMensagemErro(
@@ -208,13 +208,6 @@ export default function TelaProdutos() {
           <View>
             <Text style={estilos.tituloPagina}>Produtos</Text>
             <Text style={estilos.subtitulo}>CRUD com Fetch e Fake Store API</Text>
-
-            <View style={estilos.aviso}>
-              <Text style={estilos.textoAviso}>
-                A API de exemplo simula criação, edição e exclusão. As alterações não ficam
-                persistidas no servidor.
-              </Text>
-            </View>
 
             {mensagemErro ? (
               <View style={estilos.caixaErro}>
