@@ -119,7 +119,7 @@ export default function TelaProdutos() {
         ? { ...produtoCriado, id: Date.now() }
         : produtoCriado;
 
-      setProdutos((produtosAtuais) => [produtoComIdUnico, ...produtosAtuais]);
+      setProdutos((produtos) => [produtoComIdUnico, ...produtos]);
       fecharFormulario();
     } catch (erro) {
       setMensagemErro(
