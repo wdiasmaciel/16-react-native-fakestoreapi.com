@@ -40,7 +40,7 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      const dados = await buscarProdutos();
+      const dados = await buscar();
       setProdutos(dados);
     } catch (erro) {
       setMensagemErro(
@@ -114,7 +114,7 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      const produtoCriado = await criarProduto(dadosDoProduto);
+      const produtoCriado = await criar(dadosDoProduto);
 
       const idJaExiste = produtos.some(produto => produto.id === produtoCriado.id);
 
@@ -149,7 +149,7 @@ export default function TelaProdutos() {
     setMensagemErro('');
 
     try {
-      const produtoAtualizado = await atualizarProduto(idEmEdicao, dadosDoProduto);
+      const produtoAtualizado = await atualizar(idEmEdicao, dadosDoProduto);
 
       setProdutos(produtosAtuais =>
         produtosAtuais.map(produto =>
