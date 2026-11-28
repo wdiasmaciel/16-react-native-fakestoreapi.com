@@ -48,7 +48,7 @@ function converterDadosProduto(produto: DadosProduto): Omit<ProdutoDaApi, 'id'> 
   };
 }
 
-export async function buscarProdutos(): Promise<Produto[]> {
+export async function buscar(): Promise<Produto[]> {
   const resposta = await fetch(urlDaApi);
 
   if (!resposta.ok) {
@@ -59,7 +59,7 @@ export async function buscarProdutos(): Promise<Produto[]> {
   return produtosDaApi.map(converterProduto);
 }
 
-export async function criarProduto(produto: DadosProduto): Promise<Produto> {
+export async function criar(produto: DadosProduto): Promise<Produto> {
   const resposta = await fetch(urlDaApi, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -74,7 +74,7 @@ export async function criarProduto(produto: DadosProduto): Promise<Produto> {
   return converterProduto(produtoCriado);
 }
 
-export async function atualizarProduto(id: number, produto: DadosProduto): Promise<Produto> {
+export async function atualizar(id: number, produto: DadosProduto): Promise<Produto> {
   const resposta = await fetch(`${urlDaApi}/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -89,7 +89,7 @@ export async function atualizarProduto(id: number, produto: DadosProduto): Promi
   return converterProduto(produtoAtualizado);
 }
 
-export async function excluirProduto(id: number): Promise<void> {
+export async function excluir(id: number): Promise<void> {
   const resposta = await fetch(`${urlDaApi}/${id}`, {
     method: 'DELETE',
   });

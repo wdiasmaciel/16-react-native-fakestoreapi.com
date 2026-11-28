@@ -16,10 +16,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  buscarProdutos,
-  criarProduto,
-  atualizarProduto,
-  excluirProduto,
+  buscar,
+  criar,
+  atualizar,
+  excluir,
   type Produto,
   type DadosProduto,
 } from '@/services/produto';
@@ -150,8 +150,9 @@ export default function TelaProdutos() {
 
     try {
       const produtoAtualizado = await atualizarProduto(idEmEdicao, dadosDoProduto);
-      setProdutos((produtosAtuais) =>
-        produtosAtuais.map((produto) =>
+
+      setProdutos(produtosAtuais =>
+        produtosAtuais.map(produto =>
           produto.id === idEmEdicao
             ? { ...produto, ...produtoAtualizado, ...dadosDoProduto }
             : produto,
